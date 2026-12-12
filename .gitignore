@@ -3,6 +3,16 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# HP Prime app runtime state
+*.hpappdir/.bookmark
+*.hpappdir/.bookmarks
+*.hpappdir/.favorites
+*.hpappdir/.positions
+*.hpappdir/.progress
+*.hpappdir/.recent
+*.hpappdir/.search_history
+*.hpappdir/.tags
+
 # C extensions
 *.so
 

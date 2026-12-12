@@ -4,6 +4,19 @@ All notable changes to MarkdownViewer for HP Prime are documented in this file.
 
 ---
 
+## Piotr's ZIP contribution - December 2026
+
+Imported Piotr Kowalewski (Komame)'s tested `Markdown Viewer 1.1.zip`, giving its app files priority over the existing implementation. The archive's version 1.1 is independent of the repository's earlier version labels below.
+
+- Adopted the supplied `Markdown Viewer.hpappdir` name and launcher with loading feedback.
+- Replaced the app with the seven-module implementation, consolidating hardware helpers into `prime.py`, persistence into `storage.py`, and themes into `graphics.py`.
+- Added native Find input, exact per-occurrence highlighting and navigation, and search across headings, code, tables, and formulas.
+- Imported strip-only scrolling, batched drawing, complete-frame buffering, layout caches, an image atlas, and improved touch handling.
+- Imported the updated browser, menus, help files, icon, and original app metadata.
+- Preserved Piotr's full notes in [`changelog.txt`](changelog.txt). Excluded his saved reading state so installations start without someone else's history.
+
+---
+
 ## [1.2.0] — 2026-02-24
 
 ### Fixed

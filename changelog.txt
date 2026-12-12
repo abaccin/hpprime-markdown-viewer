@@ -1,0 +1,243 @@
+MARKDOWN VIEWER
+===============
+
+CHANGELOG
+
+  v1.0  February 2026  Original release by Andrea Baccin
+  v1.1  December 2026  Updated by Piotr Kowalewski (Komame)
+
+This changelog compares v1.1 with the original v1.0 release and covers
+bug fixes, performance optimizations, and usability improvements.
+
+Original project thread on the Museum of HP Calculators forum
+https://www.hpmuseum.org/forum/thread-24688.html
+
+
+FIND
+----
+
+  Native search dialog
+    Previously, Find opened the Python console, where ! toggled case
+    sensitivity and a number selected a recent term. Find now opens a
+    native HP Prime INPUT dialog with a text field, a Match case checkbox,
+    and a Recent list when search history is available. All search options
+    are accessible from the same dialog.
+
+  Editing, clearing, and cancelling a search
+    Previously, Find opened with an empty field, and cancelling could
+    clear the current results. The dialog now opens with the last
+    confirmed term so it can be edited directly. Cancel preserves the
+    current results, while OK with an empty field clears them. The field
+    stays empty the next time it opens.
+
+  Returning to the document
+    Previously, returning from the console required clearing the screen
+    and redrawing the document. After the dialog closes, RECT() dismisses
+    the hourglass and the reader restores the ready-to-display frame from
+    the backbuffer. The document is visible again before the search
+    starts, with "Searching..." shown while it runs.
+
+  More content is searchable
+    Previously, Find looked for matches within individual words in
+    ordinary text. It now also searches headings, blockquotes, code
+    blocks, table cells, and the displayed text of formulas. This makes
+    it possible to find a function name in a code example or a value in
+    a table. Results cover expanded sections and the portion of a line
+    visible before right-edge clipping.
+
+  Occurrence counting and navigation
+    Previously, the counter showed the number of rows containing matches,
+    and Next jumped to the next matching row. The counter now shows the
+    number of individual occurrences. Next visits each one from left to
+    right, including multiple matches on the same row.
+
+  Precise, readable highlighting
+    Previously, the highlight covered the whole matching word. It now
+    covers the exact match, including in code and formulas. The active
+    occurrence has a cyan background in the light theme and a teal
+    background in the dark theme. Other matches use contrasting colors,
+    and highlight placement is adjusted for the font size.
+
+  Less work when searching and stepping through results
+    Previously, a search forced a fresh layout pass, and Next redrew the
+    viewport. Find now uses the existing layout and calculates exact
+    match positions for the active row. When Next leaves the viewport in
+    place, the reader redraws only the narrow strips containing the old
+    and new active highlights. Scrollbar markers are cached and merged
+    where they overlap, reducing drawing work when there are many matches.
+
+  Folding sections with Find active
+    Previously, collapsing or expanding a section forced another pass
+    through the document. The reader now reuses stored match positions
+    and occurrence counts for each section. It can update the visible
+    results and the counter without searching the entire document again.
+
+
+SCROLLING, LAYOUT, AND GRAPHICS
+------------------------------
+
+  Only the newly exposed strip is redrawn during small scrolls
+    Previously, the fast scrolling path shifted existing pixels and then
+    redrew the whole viewport anyway. The reader now keeps the usable
+    pixels and renders only the exposed strip, including in views with
+    scaled images. The smaller the scroll step, the less drawing it has
+    to do. This is especially noticeable when dragging the document
+    slowly.
+
+  Batched text drawing for smoother scrolling
+    Previously, each text fragment required a separate PPL call. The
+    reader now sends several TEXTOUT_P commands in a single call and
+    uses cached color literals such as #569CD6:32h, eliminating the
+    RGB() calculation for each command. These changes significantly
+    reduce frame rendering time, making scrolling noticeably smoother.
+
+  A backbuffer for the complete reader frame
+    Previously, the document and vertical scrollbar were buffered, while
+    the progress indicators, Find counter, and menu handle were drawn
+    separately on the screen. The reader now assembles the entire frame
+    in a backbuffer and copies it to the screen in one operation. Content
+    and controls update together, reducing visible flicker.
+
+  More responsive touch and keyboard input
+    Previously, the reader polled the keyboard, touch, and clock through
+    PPL and waited during key polling. It now uses the HP Prime Python
+    functions keyboard(), mouse(), and ticks() directly, so the reader
+    can check touch more frequently. Separate thresholds for starting a
+    drag and reversing direction help avoid accidental movement.
+
+  Faster switching between document layouts
+    Previously, the reader cached measurements for one layout, so
+    returning to a previous font size or wrap setting meant measuring
+    the document again. It now caches up to three recent layouts, keyed
+    by settings such as font size, width, and wrapping. Returning to a
+    cached layout reuses the existing measurements.
+
+  Faster section folding
+    Previously, collapsing a section forced the reader to recalculate
+    line positions. It now uses the section's measured height to adjust
+    the positions below it. Headings are identified outside code and
+    math blocks, so a line starting with # in a code example no longer
+    ends a section or appears in the table of contents.
+
+  Cached table widths and row positions
+    Previously, rendering a table recalculated its column widths. The
+    reader now measures the columns during layout and stores their
+    widths alongside the row positions. When scrolling through a long
+    table, it can draw the visible rows immediately with consistent
+    column widths.
+
+  Less layout work for long paragraphs and formulas
+    Previously, long paragraphs were wrapped again when redrawn. Formula
+    dimensions were cached, but the expression was formatted again. The
+    reader now caches wrap points for long paragraphs and stores
+    formatted formulas together with their dimensions. Scrolling into
+    the middle of a paragraph or back to a formula takes less work.
+
+  More reusable text measurements
+    Previously, the reader cached up to 200 widths for whole text
+    fragments and cleared the cache when it filled. It now retains up to
+    512 text measurements, organized by font, and replaces the oldest
+    entries individually. Character measurements are cached separately.
+    When a font supports calculating widths from individual characters,
+    the reader can measure new words without a separate TEXTSIZE call
+    for each one.
+
+  One image atlas per document
+    Previously, rendering could reopen image files or decode embedded
+    Base64 images again. The reader now loads both into a shared atlas
+    when preparing the document, then copies the visible pixels from it
+    during scrolling. This keeps image loading and decoding out of the
+    scroll path. The packing algorithm also fills gaps in earlier rows
+    and chooses the smallest atlas among the layouts it tries.
+
+  Less temporary memory when loading images
+    Previously, reading image dimensions required loading the image,
+    and the Base64 decoder built a full list of bytes before converting
+    it. PNG dimensions now come from the file header, and Base64 is
+    decoded in chunks into a bytearray. For wide Base64 images, only the
+    centered portion that fits the view is stored.
+
+  Cleaner code blocks, quotes, and formulas
+    Previously, code and quote backgrounds were drawn row by row. They
+    now have continuous backgrounds and font-specific spacing.
+    Strikethrough placement is better aligned at 10 px, and formula text
+    sits one pixel lower inside its frame.
+
+
+FILE BROWSER, MENUS, AND HELP
+----------------------------
+
+  Faster file listing
+    Previously, the browser opened each file separately to determine its
+    size. It now fetches names and sizes in bulk through AFilesB. Long
+    file lists take fewer file operations to build, and sorting or
+    changing favorites reuses the data already loaded.
+
+  A backbuffer for the file browser
+    Previously, moving the selection redrew the whole list directly on
+    the screen. The list is now composed in a backbuffer. When the visible
+    range stays the same, only the previously selected row and the newly
+    selected row are redrawn. This reduces both drawing work and flicker
+    while moving through files.
+
+  Backbuffering for menus and dialogs
+    Previously, menus and dialogs drew their elements directly on the
+    screen, and closing some of them caused a document redraw. The
+    reader's bottom menu, More, long-press context menus, the Recent,
+    Marks, and TOC lists, and the Go to %, Doc Info, and Shortcuts
+    dialogs now use an off-screen backbuffer. Each opens as a complete
+    panel. When it closes, the app can restore the saved reader or
+    browser frame, or just the region that was covered.
+
+  Menu and list alignment
+    The bottom-menu labels previously sat a little too high. They now
+    sit one pixel lower in both the file browser and the reader. More
+    and the long-press menu have less empty space at the bottom, and
+    selection alignment has been corrected in the table of contents
+    and bookmark lists.
+
+  The Split pane follows the reading position
+    Previously, scrolling the document left the highlight on the old
+    heading. The pane was refreshed when enabling Split or tapping a
+    heading in it. Now the highlight follows the active section during
+    scrolling. While scrolling within the same section, the reader
+    reuses the buffered pane instead of drawing it again.
+
+
+CODE, MEMORY, AND APPLICATION LIFECYCLE
+-------------------------------------
+  Workaround for a MicroPython string conversion bug
+    The bug can affect str.format(), % formatting, repr(), and str().
+    MarkdownViewer uses a custom cat() function to reduce the chance
+    of hitting the bug by converting shorter parts separately.
+
+  Fewer modules and less duplicated code
+    The app went from 15 Python files to 7. HP Prime input and PPL helpers
+    are grouped in prime.py, settings and history in storage.py, and
+    drawing, themes, and the image atlas in graphics.py. Opening a
+    document from the file browser, a link, or navigation history uses
+    the same function, so fixes apply to all three paths.
+
+  Less memory used for the loaded document
+    Previously, the app kept both a list of lines and a second copy of
+    the complete text. It now keeps the line list and stores line offsets
+    and block states in compact arrays. It also removes periodic forced
+    garbage collection from rendering, eliminating those explicit pauses
+    during scrolling.
+
+  Less overhead in frequently executed loops
+    Previously, some functions and methods were looked up again on each
+    iteration. They are now stored in local variables where they are used
+    repeatedly. This reduces MicroPython lookup overhead during input
+    polling, text measurement, and Base64 decoding.
+
+  Predictable startup and error handling
+    Previously, broad exception handlers could hide document and image
+    errors. Now unexpected buffer dimensions produce a RuntimeError,
+    and genuine read failures are reported. Missing optional settings,
+    bookmarks, or favorites are handled centrally and use defaults.
+
+  Visible loading feedback
+    The current launcher shows "Loading..." before starting Python, and
+    the reader shows it again while preparing a document. The user gets
+    immediate feedback before the first document frame is ready.

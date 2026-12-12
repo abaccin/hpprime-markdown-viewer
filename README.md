@@ -28,10 +28,10 @@ Read beautifully formatted Markdown documents right on your calculator's 320×24
 - **Smooth scrolling** with Up/Down keys or **touch drag**
 - **Fast drag scrolling** — pixel-shifted rendering via `strblit` for responsive touch drag
 - **Scroll position indicator** — thin scrollbar on the right edge
-- **Table of Contents** — press F3 or tap TOC to see all headers and jump to any section
+- **Table of Contents** — press F4 or tap TOC to see all headers and jump to any section
 - **Internal links** — links to other `.md` files are tappable; press ESC to go back (multi-level back-stack)
-- **Document info** — press F5 or tap Info to see line count, word count, and estimated reading time
-- **Search** — press F1 to find text, F2 for next match, with highlighting and case-sensitivity toggle
+- **Document info** — open More (F5) and choose Doc Info to see line count, word count, and estimated reading time
+- **Search** — press F1 for a native search dialog with case sensitivity and recent terms; F2 visits each occurrence with precise highlighting, including in headings, code, tables, and formulas
 - **Reading progress** — percentage indicator at the bottom of the screen
 
 ### File Browser
@@ -65,8 +65,10 @@ https://github.com/user-attachments/assets/5307571c-12e3-4f97-8d1d-4dc5f9e3dab0
 ### Installation
 
 1. Connect your HP Prime to your computer.
-2. Copy the entire `MarkdownViewer.hpappdir` folder into the calculator's app directory.
-3. The app will appear as **MarkdownViewer** in your application list.
+2. Copy the entire `Markdown Viewer.hpappdir` folder into the calculator's Applications Library using HP Connectivity Kit.
+3. The app will appear as **Markdown Viewer** in your application list.
+
+When upgrading from `MarkdownViewer.hpappdir`, keep a backup of the old app and copy any personal documents and reading-state files into the new app if needed. The renamed folder may be installed as a separate app. Saved reading history and positions from the contributed ZIP are intentionally not bundled.
 
 ### Adding Markdown Files
 
@@ -74,7 +76,7 @@ Place any `.md` files in the app's storage folder on the calculator. The built-i
 
 ### Usage
 
-1. Launch **MarkdownViewer** from the app menu.
+1. Launch **Markdown Viewer** from the app menu.
 2. Use **Up / Down** to highlight a `.md` file, then press **Enter** to open it.
 3. Scroll through the rendered document with **Up / Down** or by **dragging** on the touchscreen.
 4. Press **ON** (or trigger a `KeyboardInterrupt`) to return to the file browser or exit.
@@ -106,7 +108,7 @@ Place any `.md` files in the app's storage folder on the calculator. The built-i
 | **Next** (F2) | Jump to next search match |
 | **Marks** (F3) | Open bookmark manager |
 | **TOC** (F4) | Table of Contents — jump to any header |
-| **Info** (F5) | Show document stats (lines, words, reading time) |
+| **More** (F5) | Font size, word wrap, split TOC pane, Go to %, shortcuts, and Doc Info |
 | **Theme** (F6) | Toggle light / dark theme |
 | **Long press** | Add bookmark at current position |
 | **Tap .md link** | Open linked file (ESC to go back) |
@@ -139,33 +141,27 @@ Place any `.md` files in the app's storage folder on the calculator. The built-i
 ## Project Structure
 
 ```
-MarkdownViewer.hpappdir/
+Markdown Viewer.hpappdir/
 ├── main.py              # Entry point — viewer loop + app-specific logic
 ├── browser.py           # Column-based file picker with sortable headers
 ├── ui.py                # Reusable UI: menu bar, input bar, context menu, list manager
-├── input_helpers.py     # Reusable keyboard and touch input helpers
 ├── markdown_viewer.py   # MarkdownViewer, MarkdownRenderer & MarkdownDocument classes
-├── graphics.py          # Drawing primitives (text, rectangles, images)
-├── constants.py         # Colors, font sizes, layout constants
-├── theme.py             # Light/dark theme palettes and toggle
-├── bookmarks.py         # Multi-bookmark storage per file
-├── file_prefs.py        # Favorites, recent files, sort prefs, reading progress
-├── file_ops.py          # File listing via HP Prime AFiles()
-├── keycodes.py          # Key code constants for GETKEY
-├── utils.py             # Minimal utility stubs
-├── time.py              # Simple tick-based timer
+├── graphics.py          # Drawing, themes, text measurement, and image atlas
+├── prime.py             # HP Prime input, constants, file listing, and PPL helpers
+├── storage.py           # Preferences, bookmarks, history, and reading positions
 ├── help.md              # Sample Markdown file bundled with the app
-├── MarkdownViewer.hpapp          # HP Prime app descriptor
-├── MarkdownViewer.hpappnote      # App notes
-└── MarkdownViewer.hpappprgm      # App program metadata
+├── Markdown Viewer.hpapp         # HP Prime app descriptor
+└── Markdown Viewer.hpappprgm     # Launcher with loading feedback
 ```
+
+The original `MarkdownViewer.hpapp*` metadata files are also retained as supplied in the ZIP. Piotr's detailed contribution notes are in [`changelog.txt`](changelog.txt); earlier repository history remains in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Sample Code
 
 A minimal example showing how the viewer is used in `main.py`:
 
 ```python
-from constants import GR_AFF
+from prime import GR_AFF
 from markdown_viewer import MarkdownViewer
 
 # Create viewer targeting the display buffer
@@ -176,7 +172,7 @@ viewer.load_markdown_file("help.md")
 viewer.render()
 
 # Scroll through the document
-viewer.scroll_down()   # scroll by 20px
+viewer.scroll_by(20)   # scroll by 20px
 viewer.render()
 
 viewer.scroll_by(50)   # scroll by arbitrary pixel amount
@@ -185,11 +181,11 @@ viewer.render()
 
 ## How It Works
 
-1. **`main.py`** boots the app, scans for `.md` files via `file_ops.list_files()`, and presents a column-based file browser with favorites, sorting, and reading progress indicators.
+1. **`main.py`** boots the app, scans for `.md` files via `prime.list_files()` using bulk `AFilesB` names and sizes, and presents a column-based file browser with favorites, sorting, and reading progress indicators.
 2. When a file is selected, a **`MarkdownViewer`** instance loads and parses the Markdown content line-by-line to conserve memory.
 3. **`MarkdownRenderer`** walks each line, identifies block-level elements (headers, lists, rules, code fences, math blocks, images), then renders them with word-wrapping, inline formatting, and syntax highlighting to the HP Prime's graphics buffer using `TEXTOUT_P` and `FILLRECT` PPL commands exposed through the `hpprime` MicroPython module.
-4. Scrolling adjusts a vertical offset and re-renders the visible portion. Touch drag uses `strblit` pixel-shifting for smooth, responsive scrolling.
-5. Text width measurements and RGB color strings are cached to minimize costly PPL eval calls during rendering.
+4. Scrolling adjusts a vertical offset. Small scrolls shift buffered pixels and redraw only the exposed strip; the complete reader frame is presented with `strblit2`.
+5. Text measurements, recent layouts, table widths, wrapped paragraphs, and formulas are cached. Batched text drawing and a per-document image atlas keep repeated PPL calls and image decoding out of the scroll path.
 
 ## Limitations
 
@@ -197,7 +193,7 @@ viewer.render()
 - Syntax highlighting supports Python, C/C++, and PPL; other languages render as plain text
 - Internal links work for `.md` files only; web URLs are displayed but not openable
 - Images must be in the custom base64-encoded raw RGB format described above, or loaded from image files in the app folder
-- Search highlights matches in paragraphs, lists, and blockquotes (not in headers, tables, or code fences)
+- Search covers expanded sections and text visible before right-edge clipping
 - Bold is simulated via 1px-offset double-draw (no true bold font on HP Prime)
 - Italic is rendered as a distinct color (no slanted font available)
 
@@ -208,9 +204,6 @@ Contributions are welcome! Feel free to open issues or submit pull requests.
 Some ideas for future improvements:
 
 - Horizontal scrolling for wide tables and code blocks
-- Draggable scrollbar for fast navigation
-- Font size selector
-- Search result count and navigation
 - More syntax highlighting languages
 
 ## License
@@ -220,6 +213,8 @@ This project is provided as-is for educational and personal use.
 ## Author
 
 **Andrea Baccin**
+
+Contribution by **Piotr Kowalewski (Komame)**: hardware-tested search, rendering, input, memory, and usability improvements supplied in `Markdown Viewer 1.1.zip`. His archive uses version 1.1 independently of the earlier repository version labels.
 
 ---
 
