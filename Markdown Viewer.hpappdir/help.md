@@ -46,13 +46,13 @@ Favorites persist across app restarts.
 
 #### Recently Opened Files
 
-Tap **Recent** in the menu bar (or press **F1**)
+Tap **Recent** in the menu bar
 to see a list of your last 10 opened files.
 Select one to open it directly.
 
 #### Help
 
-Tap **Help** in the menu bar (or press **F5**)
+Tap **Help** in the menu bar
 to open this help file. The app automatically
 selects a translated version if available
 (e.g. `help_es.md` for Spanish).
@@ -184,20 +184,27 @@ HP Prime CAS expression.
 
 ## Search
 
-Tap **Find** in the menu bar to search for text.
-Tap **Next** to jump to the next match.
-Matching text is highlighted in the document.
+Tap **Find** in the menu bar to open the search form.
+Enter text or choose a saved term under **Recent**.
+Check **Match case** to distinguish uppercase and lowercase.
+Leave **Text** empty and keep **Use typed text** to clear the search.
+
+Find searches body text, quotes, headings, code, table cells and displayed formulas.
+The counter shows the active match and the total number of occurrences.
+The active match has a distinct background. Tap **Next** to move through matches
+from left to right on each row.
+Expand folded sections to include their contents. Search covers the visible
+portion of a row clipped at the right edge.
 
 ## Table of Contents
 
-Tap **TOC** in the menu bar (or press **F4**) to
+Tap **TOC** in the menu bar to
 see a list of all headers in the document.
 Select a header to jump directly to that section.
 
 ## More Menu
 
-Tap **More** in the menu bar (or press **F5**) to
-access additional settings and tools:
+Tap **More** in the menu bar for additional settings and tools.
 
 ### Font Size
 

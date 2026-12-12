@@ -46,13 +46,13 @@ aparecen primero. Los favoritos se mantienen al reiniciar.
 
 #### Archivos Abiertos Recientemente
 
-Toca **Recent** en la barra de menú (o presiona **F1**)
+Toca **Recent** en la barra de menú
 para ver la lista de tus últimos 10 archivos abiertos.
 Selecciona uno para abrirlo directamente.
 
 #### Ayuda
 
-Toca **Help** en la barra de menú (o presiona **F5**)
+Toca **Help** en la barra de menú
 para abrir este archivo de ayuda. La aplicación
 selecciona automáticamente una versión traducida
 si está disponible (ej. `help_es.md` para español).
@@ -188,20 +188,28 @@ CAS válida de HP Prime.
 
 ## Búsqueda
 
-Toca **Find** en la barra de menú para buscar texto.
-Toca **Next** para saltar a la siguiente coincidencia.
-El texto encontrado se resalta en el documento.
+Toca **Find** en la barra de menú para abrir la búsqueda.
+Escribe el texto o elige una búsqueda guardada en **Recent**.
+Marca **Match case** para distinguir mayúsculas y minúsculas.
+Deja **Text** vacío y elige **Use typed text** para borrar la búsqueda.
+
+Find busca en el texto, las citas, los encabezados, los bloques de código,
+las celdas de las tablas y las fórmulas mostradas.
+El contador muestra la posición de la coincidencia activa y el total.
+Un fondo de otro color marca la coincidencia activa. Toca **Next** para recorrer
+las coincidencias de izquierda a derecha en cada línea.
+Despliega las secciones plegadas para incluir su contenido. La búsqueda abarca
+la parte visible de una línea recortada en el borde derecho.
 
 ## Tabla de Contenidos
 
-Toca **TOC** en la barra de menú (o presiona **F4**)
+Toca **TOC** en la barra de menú
 para ver una lista de todos los encabezados del documento.
 Selecciona un encabezado para ir directamente a esa sección.
 
 ## Menú Más
 
-Toca **More** en la barra de menú (o presiona **F5**)
-para acceder a configuraciones y herramientas adicionales:
+Toca **More** en la barra de menú para acceder a más ajustes y herramientas.
 
 ### Tamaño de Fuente
 
